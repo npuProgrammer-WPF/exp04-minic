@@ -14,8 +14,8 @@ public:
   enum {
     T_MUL = 1, T_DIV = 2, T_MOD = 3, T_L_PAREN = 4, T_R_PAREN = 5, T_SEMICOLON = 6, 
     T_L_BRACE = 7, T_R_BRACE = 8, T_ASSIGN = 9, T_COMMA = 10, T_ADD = 11, 
-    T_SUB = 12, T_RETURN = 13, T_INT = 14, T_VOID = 15, T_ID = 16, T_DIGIT = 17, 
-    WS = 18
+    T_SUB = 12, T_RETURN = 13, T_INT = 14, T_VOID = 15, T_ID = 16, HEX = 17, 
+    OCTAL = 18, DECIMAL = 19, WS = 20
   };
 
   explicit MiniCLexer(antlr4::CharStream *input);

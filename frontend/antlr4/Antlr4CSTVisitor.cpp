@@ -346,14 +346,25 @@ std::any MiniCCSTVisitor::visitPrimaryExp(MiniCParser::PrimaryExpContext * ctx)
 
 	ast_node * node = nullptr;
 
-	if (ctx->T_DIGIT()) {
-		// 无符号整型字面量
-		// 识别 primaryExp: T_DIGIT
-
-		uint32_t val = (uint32_t) stoull(ctx->T_DIGIT()->getText(), nullptr, 0);
-		int64_t lineNo = (int64_t) ctx->T_DIGIT()->getSymbol()->getLine();
-		node = ast_node::New(digit_int_attr{val, lineNo});
-	} else if (ctx->lVal()) {
+	if (ctx->DECIMAL()) {
+    std::string text = ctx->DECIMAL()->getText();
+    uint32_t val = (uint32_t)std::stoull(text, nullptr, 10);
+    int64_t lineNo = (int64_t)ctx->DECIMAL()->getSymbol()->getLine();
+    return ast_node::New(digit_int_attr{val, lineNo});
+}
+else if (ctx->OCTAL()) {
+    std::string text = ctx->OCTAL()->getText();
+    uint32_t val = (uint32_t)std::stoull(text, nullptr, 8);
+    int64_t lineNo = (int64_t)ctx->OCTAL()->getSymbol()->getLine();
+    return ast_node::New(digit_int_attr{val, lineNo});
+}
+else if (ctx->HEX()) {
+    std::string text = ctx->HEX()->getText();
+    uint32_t val = (uint32_t)std::stoull(text, nullptr, 16);
+    int64_t lineNo = (int64_t)ctx->HEX()->getSymbol()->getLine();
+    return ast_node::New(digit_int_attr{val, lineNo});
+}
+else if (ctx->lVal()) {
 		// 具有左值的表达式
 		// 识别 primaryExp: lVal
 		node = std::any_cast<ast_node *>(visitLVal(ctx->lVal()));
