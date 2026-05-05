@@ -18,7 +18,6 @@
 #include <cstdio>
 #include <unordered_map>
 #include <vector>
-#include <iostream>
 
 #include "AST.h"
 #include "Common.h"
@@ -47,6 +46,10 @@ IRGenerator::IRGenerator(ast_node * _root, Module * _module) : root(_root), modu
 	/* 表达式运算， 加减 */
 	ast2ir_handlers[ast_operator_type::AST_OP_SUB] = &IRGenerator::ir_sub;
 	ast2ir_handlers[ast_operator_type::AST_OP_ADD] = &IRGenerator::ir_add;
+	ast2ir_handlers[ast_operator_type::AST_OP_MUL] = &IRGenerator::ir_mul;
+	ast2ir_handlers[ast_operator_type::AST_OP_DIV] = &IRGenerator::ir_div;
+	ast2ir_handlers[ast_operator_type::AST_OP_MOD] = &IRGenerator::ir_mod;
+	ast2ir_handlers[ast_operator_type::AST_OP_NEG] = &IRGenerator::ir_neg;
 
 	/* 语句 */
 	ast2ir_handlers[ast_operator_type::AST_OP_ASSIGN] = &IRGenerator::ir_assign;
@@ -463,6 +466,125 @@ bool IRGenerator::ir_sub(ast_node * node)
 	node->blockInsts.addInst(subInst);
 
 	node->val = subInst;
+
+	return true;
+}
+
+bool IRGenerator::ir_mul(ast_node * node)
+{
+	ast_node * src1_node = node->sons[0];
+	ast_node * src2_node = node->sons[1];
+
+	ast_node * left = ir_visit_ast_node(src1_node);
+	if (!left) {
+		return false;
+	}
+
+	ast_node * right = ir_visit_ast_node(src2_node);
+	if (!right) {
+		return false;
+	}
+
+	BinaryInstruction * mulInst = new BinaryInstruction(
+		module->getCurrentFunction(),
+		IRInstOperator::IRINST_OP_MUL_I,
+		left->val,
+		right->val,
+		IntegerType::getTypeInt());
+
+	node->blockInsts.addInst(left->blockInsts);
+	node->blockInsts.addInst(right->blockInsts);
+	node->blockInsts.addInst(mulInst);
+
+	node->val = mulInst;
+
+	return true;
+}
+
+bool IRGenerator::ir_div(ast_node * node)
+{
+	ast_node * src1_node = node->sons[0];
+	ast_node * src2_node = node->sons[1];
+
+	ast_node * left = ir_visit_ast_node(src1_node);
+	if (!left) {
+		return false;
+	}
+
+	ast_node * right = ir_visit_ast_node(src2_node);
+	if (!right) {
+		return false;
+	}
+
+	BinaryInstruction * divInst = new BinaryInstruction(
+		module->getCurrentFunction(),
+		IRInstOperator::IRINST_OP_DIV_I,
+		left->val,
+		right->val,
+		IntegerType::getTypeInt());
+
+	node->blockInsts.addInst(left->blockInsts);
+	node->blockInsts.addInst(right->blockInsts);
+	node->blockInsts.addInst(divInst);
+
+	node->val = divInst;
+
+	return true;
+}
+
+bool IRGenerator::ir_mod(ast_node * node)
+{
+	ast_node * src1_node = node->sons[0];
+	ast_node * src2_node = node->sons[1];
+
+	ast_node * left = ir_visit_ast_node(src1_node);
+	if (!left) {
+		return false;
+	}
+
+	ast_node * right = ir_visit_ast_node(src2_node);
+	if (!right) {
+		return false;
+	}
+
+	BinaryInstruction * modInst = new BinaryInstruction(
+		module->getCurrentFunction(),
+		IRInstOperator::IRINST_OP_MOD_I,
+		left->val,
+		right->val,
+		IntegerType::getTypeInt());
+
+	node->blockInsts.addInst(left->blockInsts);
+	node->blockInsts.addInst(right->blockInsts);
+	node->blockInsts.addInst(modInst);
+
+	node->val = modInst;
+
+	return true;
+}
+
+bool IRGenerator::ir_neg(ast_node * node)
+{
+	ast_node * src_node = node->sons[0];
+
+	ast_node * right = ir_visit_ast_node(src_node);
+	if (!right) {
+		return false;
+	}
+
+	ConstInt * zero = module->newConstInt(0);
+
+	BinaryInstruction * negInst = new BinaryInstruction(
+		module->getCurrentFunction(),
+		IRInstOperator::IRINST_OP_SUB_I,
+		zero,
+		right->val,
+		IntegerType::getTypeInt());
+
+	node->blockInsts.addInst(right->blockInsts);
+	node->blockInsts.addInst(negInst);
+
+	node->val = negInst;
 
 	return true;
 }

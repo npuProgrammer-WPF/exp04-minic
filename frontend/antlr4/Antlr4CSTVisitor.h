@@ -16,6 +16,7 @@
 ///
 #pragma once
 
+#include <any>
 #include "AST.h"
 #include "MiniCBaseVisitor.h"
 
@@ -104,6 +105,20 @@ protected:
 	/// @return std::any 类型
 	///
 	std::any visitAddOp(MiniCParser::AddOpContext * ctx) override;
+
+	///
+	/// @brief 非终结符mulExp的分析
+	/// @param ctx CST上下文
+	/// @return std::any AST的节点
+	///
+	std::any visitMulExp(MiniCParser::MulExpContext * ctx) override;
+
+	///
+	/// @brief 非终结符mulOp的分析
+	/// @param ctx CST上下文
+	/// @return std::any 类型
+	///
+	std::any visitMulOp(MiniCParser::MulOpContext * ctx) override;
 
 	///
 	/// @brief 非终结符unaryExp的分析

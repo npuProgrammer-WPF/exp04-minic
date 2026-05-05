@@ -41,20 +41,18 @@ statement:
 	| block								# blockStatement
 	| expr? T_SEMICOLON					# expressionStatement;
 
-// 表达式文法 expr : AddExp 表达式目前只支持加法与减法运算
 expr: addExp;
 
-// 加减表达式
-addExp: unaryExp (addOp unaryExp)*;
-
-// 加减运算符
-addOp: T_ADD | T_SUB;
-
-// 一元表达式
-unaryExp: primaryExp | T_ID T_L_PAREN realParamList? T_R_PAREN;
-
-// 基本表达式：括号表达式、整数、左值表达式
+addExp: mulExp (addOp mulExp)*;
+mulExp: unaryExp (mulOp unaryExp)*;
+unaryExp:
+	T_SUB unaryExp
+	| primaryExp
+	| T_ID T_L_PAREN realParamList? T_R_PAREN;
 primaryExp: T_L_PAREN expr T_R_PAREN | T_DIGIT | lVal;
+
+addOp: T_ADD | T_SUB;
+mulOp: T_MUL | T_DIV | T_MOD;
 
 // 实参列表
 realParamList: expr (T_COMMA expr)*;
@@ -63,6 +61,9 @@ realParamList: expr (T_COMMA expr)*;
 lVal: T_ID;
 
 // 用正规式来进行词法规则的描述
+T_MUL: '*';
+T_DIV: '/';
+T_MOD: '%';
 
 T_L_PAREN: '(';
 T_R_PAREN: ')';
@@ -82,7 +83,7 @@ T_INT: 'int';
 T_VOID: 'void';
 
 T_ID: [a-zA-Z_][a-zA-Z0-9_]*;
-T_DIGIT: '0' | [1-9][0-9]*;
+T_DIGIT: '0' [xX] [0-9a-fA-F]+ | '0' [0-7]* | [1-9][0-9]*;
 
 /* 空白符丢弃 */
 WS: [ \r\n\t]+ -> skip;

@@ -1,5 +1,5 @@
 
-// Generated from MiniC.g4 by ANTLR 4.12.0
+// Generated from e:\experiment\compiler_lab\my_work\expr\exp04-minic-expr\frontend\antlr4\MiniC.g4 by ANTLR 4.12.0
 
 #pragma once
 
@@ -71,7 +71,7 @@ public:
     return visitChildren(ctx);
   }
 
-  virtual std::any visitAddOp(MiniCParser::AddOpContext *ctx) override {
+  virtual std::any visitMulExp(MiniCParser::MulExpContext *ctx) override {
     return visitChildren(ctx);
   }
 
@@ -80,6 +80,14 @@ public:
   }
 
   virtual std::any visitPrimaryExp(MiniCParser::PrimaryExpContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual std::any visitAddOp(MiniCParser::AddOpContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual std::any visitMulOp(MiniCParser::MulOpContext *ctx) override {
     return visitChildren(ctx);
   }
 
